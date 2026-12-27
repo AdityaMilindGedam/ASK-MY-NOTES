@@ -12,7 +12,7 @@ def load(path):
     vectors = model.encode([c["text"] for c in new], normalize_embeddings=True)
     chunks = new
 
-def search(question, k=3):
+def search(question, k=5):
     q = model.encode(question, normalize_embeddings=True)
     scores = vectors @ q
     best = scores.argsort()[::-1][:k]
