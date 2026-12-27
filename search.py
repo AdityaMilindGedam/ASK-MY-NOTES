@@ -1,14 +1,21 @@
+import os
 from sentence_transformers import SentenceTransformer
 from chunk import get_chunks
 
 model = SentenceTransformer("all-MiniLM-L6-v2")
 chunks, vectors = [], None
 
-def load(path):
+def load(paths):
     global chunks, vectors
-    new = get_chunks(path)
+    if isinstance(paths, str):
+        paths = [paths]
+    new = []
+    for path in paths:
+        for c in get_chunks(path):
+            c["file"] = os.path.basename(path)
+            new.append(c)
     if not new:
-        raise ValueError("No text found in this PDF.")
+        raise ValueError("No text found in these PDFs.")
     vectors = model.encode([c["text"] for c in new], normalize_embeddings=True)
     chunks = new
 
